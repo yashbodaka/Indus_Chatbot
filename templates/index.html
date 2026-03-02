@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indus College • AI Study Assistant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pastel-pink: #ffd6e8;
+            --pastel-blue: #c9e4ff;
+            --pastel-yellow: #fff8c9;
+            --pastel-green: #d4f4dd;
+            --pastel-lavender: #e8d6ff;
+            --dark-text: #2d2d2d;
+            --border-thick: 4px solid #2d2d2d;
+            --shadow-brutal: 8px 8px 0px #2d2d2d;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, var(--pastel-blue) 0%, var(--pastel-pink) 100%);
+            color: var(--dark-text);
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: var(--pastel-yellow);
+            border: var(--border-thick);
+            box-shadow: var(--shadow-brutal);
+            padding: 25px 35px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: var(--pastel-lavender);
+            border-radius: 50%;
+            opacity: 0.4;
+        }
+        
+        h1 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            line-height: 0.9;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            font-weight: 500;
+            opacity: 0.8;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .main-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 968px) {
+            .main-wrapper {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .sidebar {
+            background: var(--pastel-green);
+            border: var(--border-thick);
+            box-shadow: var(--shadow-brutal);
+            padding: 20px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .sidebar h2 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+        
+        .upload-section {
+            margin-bottom: 25px;
+        }
+        
+        .upload-section label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 3px solid var(--dark-text);
+            background: white;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.2s ease;
+        }
+        
+        textarea:focus {
+            outline: none;
+            box-shadow: 4px 4px 0px var(--dark-text);
+            transform: translate(-2px, -2px);
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 3px solid var(--dark-text);
+            background: white;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            transition: all 0.2s ease;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: 4px 4px 0px var(--dark-text);
+            transform: translate(-2px, -2px);
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px 25px;
+            background: var(--dark-text);
+            color: white;
+            border: 3px solid var(--dark-text);
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+        
+        button:hover {
+            background: white;
+            color: var(--dark-text);
+            transform: translate(-4px, -4px);
+            box-shadow: 4px 4px 0px var(--dark-text);
+        }
+        
+        button:active {
+            transform: translate(0, 0);
+            box-shadow: none;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .status-message {
+            margin-top: 15px;
+            padding: 12px;
+            border: 3px solid var(--dark-text);
+            background: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .status-message.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .status-message.success {
+            background: var(--pastel-green);
+        }
+        
+        .status-message.error {
+            background: var(--pastel-pink);
+        }
+        
+        .chat-container {
+            background: white;
+            border: var(--border-thick);
+            box-shadow: var(--shadow-brutal);
+            display: flex;
+            flex-direction: column;
+            height: 650px;
+        }
+        
+        .chat-header {
+            background: var(--pastel-lavender);
+            padding: 15px 25px;
+            border-bottom: var(--border-thick);
+        }
+        
+        .chat-header h2 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 1.6rem;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: linear-gradient(180deg, #ffffff 0%, #f9f9f9 100%);
+        }
+        
+        .message {
+            display: flex;
+            gap: 15px;
+            animation: messageIn 0.4s ease;
+        }
+        
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--dark-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .message.user .message-avatar {
+            background: var(--pastel-pink);
+        }
+        
+        .message.bot .message-avatar {
+            background: var(--pastel-blue);
+        }
+        
+        .message-content {
+            flex: 1;
+            background: white;
+            border: 3px solid var(--dark-text);
+            padding: 18px 22px;
+            max-width: 70%;
+            position: relative;
+        }
+        
+        .message.user .message-content {
+            background: var(--pastel-pink);
+        }
+        
+        .message-content p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .message-content p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .message-sources {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid var(--dark-text);
+            font-size: 0.85rem;
+        }
+        
+        .message-sources strong {
+            display: block;
+            margin-bottom: 8px;
+            font-family: 'Archivo Black', sans-serif;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+        
+        .source-item {
+            background: var(--pastel-yellow);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border: 2px solid var(--dark-text);
+            font-size: 0.8rem;
+        }
+        
+        .source-page {
+            display: inline-block;
+            background: var(--dark-text);
+            color: white;
+            padding: 2px 8px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            margin-right: 8px;
+            font-family: 'Archivo Black', sans-serif;
+        }
+        
+        .source-filename {
+            font-weight: 700;
+            color: var(--dark-text);
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .chat-input-area {
+            padding: 20px 25px;
+            background: var(--pastel-blue);
+            border-top: var(--border-thick);
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 3px solid var(--dark-text);
+            background: white;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            box-shadow: 4px 4px 0px var(--dark-text);
+            transform: translate(-2px, -2px);
+        }
+        
+        .send-button {
+            width: auto;
+            padding: 15px 40px;
+            background: var(--dark-text);
+            color: white;
+            border: 3px solid var(--dark-text);
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 1.1rem;
+            white-space: nowrap;
+        }
+        
+        .loading {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: var(--pastel-yellow);
+            border: 3px solid var(--dark-text);
+            margin: 8px 25px;
+            font-weight: 700;
+        }
+        
+        .loading.show {
+            display: flex;
+        }
+        
+        .loading-dots {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--dark-text);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        
+        .loading-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+        
+        .loading-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { 
+                transform: scale(0);
+            } 
+            40% { 
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .welcome-message {
+            text-align: center;
+            padding: 50px 25px;
+            color: #999;
+        }
+        
+        .welcome-message h3 {
+            font-family: 'Archivo Black', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            color: var(--dark-text);
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+        
+        .welcome-message p {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        
+        /* Scrollbar styling */
+        .chat-messages::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-left: 3px solid var(--dark-text);
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--dark-text);
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Indus College<br>AI Study Assistant</h1>
+            <p class="subtitle">Your intelligent companion for academic excellence</p>
+        </header>
+        
+        <div class="main-wrapper">
+            <aside class="sidebar">
+                <h2>Info</h2>
+                <div class="upload-section">
+                    <div style="background: var(--pastel-yellow); padding: 15px; border: 3px solid var(--dark-text); margin-bottom: 15px;">
+                        <h3 style="font-family: 'Archivo Black', sans-serif; font-size: 1rem; margin-bottom: 8px;">📚 Data Sources</h3>
+                        <p style="font-size: 0.85rem; line-height: 1.4; margin-bottom: 8px;">
+                            This chatbot uses documents stored in the <strong>data</strong> folder.
+                        </p>
+                        <p style="font-size: 0.8rem; line-height: 1.4; color: #555;">
+                            To add new documents, place PDF files in the data folder and run the ingestion script.
+                        </p>
+                    </div>
+                    
+                    <div style="background: var(--pastel-blue); padding: 12px; border: 3px solid var(--dark-text);">
+                        <h3 style="font-family: 'Archivo Black', sans-serif; font-size: 0.95rem; margin-bottom: 8px;">💡 Tips</h3>
+                        <ul style="font-size: 0.8rem; line-height: 1.5; padding-left: 18px;">
+                            <li>Ask specific questions about COA topics</li>
+                            <li>Request explanations or summaries</li>
+                            <li>Check the sources for page references</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="background: var(--pastel-lavender); padding: 12px; border: 3px solid var(--dark-text); margin-top: 15px;">
+                        <h3 style="font-family: 'Archivo Black', sans-serif; font-size: 0.95rem; margin-bottom: 8px;">📝 Quick Notes</h3>
+                        <textarea 
+                            id="quick-notes" 
+                            placeholder="Jot down quick notes here..."
+                            style="width: 100%; min-height: 80px; padding: 8px; border: 2px solid var(--dark-text); font-size: 0.8rem; font-family: 'DM Sans', sans-serif; resize: vertical; margin-bottom: 8px;">
+                        </textarea>
+                        <button onclick="saveNotes()" style="width: 100%; padding: 8px; font-size: 0.85rem; background: var(--dark-text); color: white;">
+                            Save Notes
+                        </button>
+                        <div id="notes-status" style="font-size: 0.75rem; margin-top: 5px; text-align: center; display: none;"></div>
+                    </div>
+                </div>
+                
+            </aside>
+            
+            <main>
+                <div class="chat-container">
+                    <div class="chat-header">
+                        <h2>💬 Chat</h2>
+                    </div>
+                    
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="welcome-message">
+                            <h3>👋 Welcome to Indus College COA Assistant!</h3>
+                            <p>Ask me anything about Computer Organization and Architecture from the documents in the data folder.</p>
+                            <p style="margin-top: 15px; font-size: 0.95rem;">Try asking: "What is pipelining?" or "Explain cache memory"</p>
+                        </div>
+                    </div>
+                    
+                    <div class="loading" id="loading">
+                        <span>Thinking</span>
+                        <div class="loading-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-area">
+                        <div class="input-wrapper">
+                            <input 
+                                type="text" 
+                                class="chat-input" 
+                                id="chat-input"
+                                placeholder="Ask me about your notes..."
+                                onkeypress="handleKeyPress(event)"
+                            >
+                            <button class="send-button" onclick="sendMessage()">Send</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = '/api';
+        
+        function addMessage(content, isUser, sources = []) {
+            const messagesContainer = document.getElementById('chat-messages');
+            
+            // Remove welcome message if it exists
+            const welcomeMsg = messagesContainer.querySelector('.welcome-message');
+            if (welcomeMsg) {
+                welcomeMsg.remove();
+            }
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            let sourcesHTML = '';
+            if (sources && sources.length > 0) {
+                sourcesHTML = `
+                    <div class="message-sources">
+                        <strong>📚 Sources & Citations:</strong>
+                        ${sources.map(s => `
+                            <div class="source-item">
+                                <span class="source-filename">${s.source || 'Document'}</span>
+                                <span class="source-page">Page ${s.page || 'N/A'}</span>
+                                <div style="font-size: 0.75rem; color: #666; margin-top: 5px;">${s.content || ''}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${isUser ? '👤' : '🤖'}</div>
+                <div class="message-content">
+                    <p>${content}</p>
+                    ${sourcesHTML}
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function showLoading(show) {
+            const loadingEl = document.getElementById('loading');
+            if (show) {
+                loadingEl.classList.add('show');
+            } else {
+                loadingEl.classList.remove('show');
+            }
+        }
+        
+        function addThinkingMessage() {
+            const messagesContainer = document.getElementById('chat-messages');
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'message bot thinking-message';
+            thinkingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <p><em>Thinking...</em></p>
+                </div>
+            `;
+            messagesContainer.appendChild(thinkingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function removeThinkingMessage() {
+            const thinkingMsg = document.querySelector('.thinking-message');
+            if (thinkingMsg) {
+                thinkingMsg.remove();
+            }
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const sendButton = document.querySelector('.send-button');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Disable input and button while processing
+            input.disabled = true;
+            sendButton.disabled = true;
+            sendButton.textContent = '⏳ Sending...';
+            
+            // Add user message
+            addMessage(message, true);
+            input.value = '';
+            
+            // Show loading with thinking message
+            showLoading(true);
+            addThinkingMessage();
+            
+            try {
+                const response = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: message })
+                });
+                
+                const data = await response.json();
+                
+                // Remove thinking message
+                removeThinkingMessage();
+                
+                if (data.success) {
+                    addMessage(data.response, false, data.sources);
+                } else {
+                    addMessage('Sorry, I encountered an error: ' + (data.error || 'Unknown error'), false);
+                }
+            } catch (error) {
+                removeThinkingMessage();
+                addMessage('Connection error. Please refresh the page or restart the server.', false);
+                console.error('Chat error:', error);
+            } finally {
+                showLoading(false);
+                // Re-enable input and button
+                input.disabled = false;
+                sendButton.disabled = false;
+                sendButton.textContent = 'SEND';
+                input.focus();
+            }
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        // Notes functions
+        function saveNotes() {
+            const notesTextarea = document.getElementById('quick-notes');
+            const notesStatus = document.getElementById('notes-status');
+            const notes = notesTextarea.value;
+            
+            try {
+                localStorage.setItem('indus-chatbot-notes', notes);
+                notesStatus.textContent = '✓ Notes saved!';
+                notesStatus.style.color = '#2d2d2d';
+                notesStatus.style.display = 'block';
+                
+                setTimeout(() => {
+                    notesStatus.style.display = 'none';
+                }, 2000);
+            } catch (error) {
+                notesStatus.textContent = '✗ Failed to save';
+                notesStatus.style.color = '#d32f2f';
+                notesStatus.style.display = 'block';
+            }
+        }
+        
+        function loadNotes() {
+            const notesTextarea = document.getElementById('quick-notes');
+            const savedNotes = localStorage.getItem('indus-chatbot-notes');
+            if (savedNotes) {
+                notesTextarea.value = savedNotes;
+            }
+        }
+        
+        // Check API health on load
+        window.addEventListener('load', async () => {
+            // Load saved notes
+            loadNotes();
+            
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                console.log('✓ API Status:', data.status);
+            } catch (error) {
+                console.error('✗ API not available:', error);
+            }
+        });
+    </script>
+</body>
+</html>

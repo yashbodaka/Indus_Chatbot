@@ -1,0 +1,41 @@
+# Indus College AI Study Assistant - Requirements
+# All packages compatible with Python 3.13
+
+# Core Framework - Latest compatible versions
+langchain
+langchain-core
+langchain-community
+langchain-text-splitters
+langchain-classic
+
+# LLM Provider - Groq
+langchain-groq
+groq
+
+# Embeddings - Local HuggingFace (No API needed!)
+sentence-transformers
+langchain-huggingface
+
+# Vector Store - Pinecone
+langchain-pinecone
+pinecone
+
+# Web Framework
+flask
+flask-cors
+
+# Environment Variables
+python-dotenv
+
+# Text Processing
+tiktoken
+
+# PDF Processing
+PyPDF2
+pdfplumber
+
+# Async Support
+aiohttp
+
+# Utilities
+requests
